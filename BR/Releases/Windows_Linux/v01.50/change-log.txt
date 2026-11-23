@@ -1,3 +1,9 @@
+# InvoiCy Framework v01.50.06
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+01. BR: NF-e/NFC-e com CRT=4 (MEI - NT 2024.001): o grupo ICMS passa a ser gerado com os grupos do Simples Nacional (ICMSSN102, ICMSSN900 etc.) a partir do CSOSN informado;
+02. BR: Correção na emissão em contingência: NFC-e/NF-e com erro de validação (ex.: 535 - Total do Frete difere do somatório dos itens) passa a retornar o erro para a aplicação; 
+
 # InvoiCy Framework v01.50.05
 --------------------------------------------------------------------------------------------------------------------------------------------------------------
 
