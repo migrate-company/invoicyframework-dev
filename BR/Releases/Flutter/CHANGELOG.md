@@ -1,5 +1,75 @@
 # Changelog
 
+## 0.1.4
+
+Acompanha o AAR 1.50.06, que corrige a falha de licenca em aplicativos com R8
+ligado. Nenhuma mudanca na API Dart.
+
+- **"Licenca invalida" em aplicativos de release no Android.** O `jjwt`, que
+  gera o token de licenca, alcanca sua implementacao apenas por reflexao. Como
+  nada a referencia estaticamente, o R8 do aplicativo a removia como codigo
+  morto, e a emissao falhava com `Licenca invalida` seguida de um
+  NullPointerException na conversao de layout -- o cadastro da empresa nunca
+  chegava a ser carregado.
+
+  O AAR passa a entregar as regras de keep necessarias, embutidas nele e
+  aplicadas sozinhas pelo R8 de quem consome. **Nada a fazer no seu aplicativo
+  alem de atualizar o SDK.**
+
+  Se voce ja tinha contornado isto com regras proprias de ProGuard, elas podem
+  sair -- mas mante-las nao causa problema.
+
+## 0.1.3
+
+Nativo em 01.50.06 e AAR em 1.50.05. Nenhuma mudanca na API Dart.
+
+- **Biblioteca nativa de 01.50.02 para 01.50.06** (Windows e Linux). O
+  change-log completo do framework vai no pacote, em `native/`. Um item merece
+  destaque para quem usa este SDK:
+
+  > *01.50.04, item 09 -- Correcao no retorno das funcoes que devolvem texto
+  > (EmiteDocumento, ObtemParametro, RelatorioPendentes, ExecuteCommand e
+  > demais): com chamadas simultaneas de mais de uma thread, a funcao podia
+  > devolver o retorno de outra chamada ou um conteudo em montagem/liberado.*
+
+  O SDK chama o nativo dentro de `Isolate.run`, que executa fora da main thread.
+  Uma aplicacao que dispare duas emissoes concorrentes estava exposta a isso ate
+  a 0.1.2.
+
+  Entram tambem: NF-e/NFC-e com CRT=4 (MEI), erro de validacao em contingencia
+  passando a ser devolvido a aplicacao, rejeicao 999 para CNPJ emissor nao
+  configurado, o parametro TEMPO_ENVIO_PENDENTES e correcoes na sincronizacao
+  dos pendentes e na configuracao de proxy.
+
+- **O aplicativo podia FECHAR durante a emissao no Android.** O ksoap2
+  desserializa a resposta SOAP com recursao mutua, uma chamada por nivel de
+  aninhamento do XML; quando ela estoura vem um `StackOverflowError`, que e
+  `Error` e nao `Exception`, e escapava do `catch (Exception)` da camada SOAP.
+  Como a biblioteca Android roda na thread de quem a chamou, o Error subia ate o
+  topo dessa thread e derrubava o processo -- sem excecao Dart, sem retorno, sem
+  log. Passa a ser tratado como falha de comunicacao.
+
+  Vale para quem usa este SDK: o `Isolate.run` e o MethodChannel nao executam na
+  main thread, e uma thread comum do Android tem cerca de 1 MB de pilha.
+
+- **AAR em 1.50.05, sem suporte a SAT.** A API publica da biblioteca Android nao
+  mudou -- `ConfiguraSAT`, `ConfiguraCanalSAT` e `ConfiguraInterfaceSAT`
+  continuam existindo e passam a devolver erro. Para quem usa o SDK os efeitos
+  sao: `EMITIR_SAT` deixa de ter efeito, e `TIPO_CONTINGENCIA=2` (contingencia
+  pelo SAT) passa a valer 1, contingencia offline.
+
+  O artefato `info.migrate:zpm-sat` deixa de ser publicado, e o `sync_native.bat`
+  deixou de exigi-lo no POM do AAR.
+
+- **Falha de licenca agora diz o motivo.** Os tres metodos da verificacao de
+  licenca tinham `catch` vazio, entao credencial recusada, rede bloqueada e JSON
+  inesperado viravam o mesmo `Licenca invalida` sem causa apuravel. As
+  credenciais nao vao para o log.
+
+- **`LOG_NIVEL` passou a funcionar.** O `switch` que o interpretava nao tinha
+  `break` em nenhum caso, entao o nivel era sempre DEBUG, qualquer que fosse o
+  valor configurado.
+
 ## 0.1.2
 
 Correcao de um defeito que impedia QUALQUER configuracao no Android. Nenhuma
